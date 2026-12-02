@@ -461,13 +461,15 @@ cargarTienda();
   }
 
   // 2. Rastrear visita si viene con ?ref=
-  if (slug && refId) {
+  let _misRefs = []; try { _misRefs = JSON.parse(localStorage.getItem('ptl_mis_refs') || '[]'); } catch(e) {}
+  const _yaVisto = refId && localStorage.getItem('ptl_visto_' + refId);
+  if (slug && refId && !_misRefs.includes(refId) && !_yaVisto) {
     setTimeout(() => {
       fetch(API + '/api/public/referidos/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: slug, ref_id: refId })
-      }).then(r => r.json()).then(d => console.log('[REF TRACK]', d)).catch(e => console.log(e));
+      }).then(r => r.json()).then(d => { try { localStorage.setItem('ptl_visto_' + refId, '1'); } catch(e) {} console.log('[REF TRACK]', d); }).catch(e => console.log(e));
     }, 5000); // 5 segundos anti-bot
   }
 
@@ -486,6 +488,7 @@ cargarTienda();
       });
       const data = await res.json();
       if (data.ok) {
+        try { const _l = JSON.parse(localStorage.getItem('ptl_mis_refs') || '[]'); _l.push(data.ref_id); localStorage.setItem('ptl_mis_refs', JSON.stringify(_l)); } catch(e) {}
         const enlace = window.location.origin + window.location.pathname + '?slug=' + slug + '&ref=' + data.ref_id;
         document.getElementById('refLink').value = enlace;
         document.getElementById('refWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent('¡Mira esta tienda! ' + enlace);
