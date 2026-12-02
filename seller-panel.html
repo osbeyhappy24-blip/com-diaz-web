@@ -6454,6 +6454,203 @@ window.analizarCargaInteligente = async function() {
   window.renderSmartPreview();
 };
 
+window.parsearListaPrecios = function(texto) {
+  const lineas = texto.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const items = [];
+  
+  for (const linea of lineas) {
+    // Patrón 1: "Nombre 290 73000" (nombre + USD + CUP)
+    const match3 = linea.match(/^(.+?)\s+\$?(\d+(?:[.,]\d+)?)\s+\$?(\d+(?:[.,]\d+)?)\s*$/);
+    if (match3) {
+      const nombre = match3[1].trim();
+      const usd = parseFloat(match3[2].replace(',', '.'));
+      const cup = parseFloat(match3[3].replace(',', '.'));
+      if (!isNaN(usd) && usd > 0) {
+        items.push({ nombre, precio_usd: usd, precio_cup: isNaN(cup) ? 0 : cup, original: linea });
+        continue;
+      }
+    }
+    
+    // Patrón 2: "Nombre 290" (nombre + USD)
+    const match2 = linea.match(/^(.+?)\s+\$?(\d+(?:[.,]\d+)?)\s*$/);
+    if (match2) {
+      const nombre = match2[1].trim();
+      const usd = parseFloat(match2[2].replace(',', '.'));
+      if (!isNaN(usd) && usd > 0) {
+        items.push({ nombre, precio_usd: usd, precio_cup: 0, original: linea });
+        continue;
+      }
+    }
+    
+    // Patrón 3: Solo precio USD
+    const match1 = linea.match(/^\$?(\d+(?:[.,]\d+)?)\s*$/);
+    if (match1) {
+      const usd = parseFloat(match1[1].replace(',', '.'));
+      if (!isNaN(usd) && usd > 0) {
+        items.push({ nombre: '', precio_usd: usd, precio_cup: 0, original: linea });
+        continue;
+      }
+    }
+    
+    // Fallback: solo nombre
+    items.push({ nombre: linea.trim(), precio_usd: 0, precio_cup: 0, original: linea, invalido: true });
+  }
+  
+  return items;
+};
+
+window.comprimirImagenSmart = async function(file, maxSizeKB) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const canvas = document.createElement('canvas');
+      let { width, height } = img;
+      const maxDim = 900;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(b => {
+        if (b) resolve(b);
+        else reject(new Error('Compresión falló'));
+      }, 'image/jpeg', 0.75);
+    };
+    img.onerror = () => reject(new Error('No se pudo cargar la imagen'));
+    img.src = url;
+  });
+};
+
+window.analizarImagenConIA = async function(base64Image) {
+  try {
+    const r = await fetch(API + '/api/upload-image', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + TOKEN
+      },
+      body: JSON.stringify({ image: base64Image, nombre: 'smart_' + Date.now() + '.jpg' })
+    });
+    const d = await r.json();
+    if (!d.ok || !d.url) {
+      throw new Error(d.error || 'Upload falló');
+    }
+    return { url: d.url };
+  } catch(e) {
+    console.error('[IA] Error subiendo imagen:', e.message);
+    return { url: null, error: e.message };
+  }
+};
+
+window.matchingPrecios = function(itemsPrecios, titulosIA) {
+  const resultado = [];
+  const usados = new Set();
+  
+  for (let i = 0; i < titulosIA.length; i++) {
+    const titulo = (titulosIA[i] || '').toLowerCase();
+    let mejorMatch = null;
+    let mejorScore = 0;
+    
+    for (let j = 0; j < itemsPrecios.length; j++) {
+      if (usados.has(j)) continue;
+      const item = itemsPrecios[j];
+      const nombreItem = (item.nombre || '').toLowerCase();
+      
+      if (nombreItem && titulo.includes(nombreItem)) {
+        const score = nombreItem.length;
+        if (score > mejorScore) { mejorScore = score; mejorMatch = j; }
+      } else if (nombreItem && nombreItem.includes(titulo.split(' ')[0])) {
+        const score = titulo.split(' ')[0].length;
+        if (score > mejorScore) { mejorScore = score; mejorMatch = j; }
+      }
+    }
+    
+    if (mejorMatch === null) {
+      for (let j = 0; j < itemsPrecios.length; j++) {
+        if (!usados.has(j)) { mejorMatch = j; break; }
+      }
+    }
+    
+    if (mejorMatch !== null) {
+      usados.add(mejorMatch);
+      resultado.push({
+        titulo: titulosIA[i],
+        precio_usd: itemsPrecios[mejorMatch].precio_usd,
+        precio_cup: itemsPrecios[mejorMatch].precio_cup || 0,
+        nombreOriginal: itemsPrecios[mejorMatch].nombre,
+        matchType: mejorScore > 0 ? 'nombre' : 'orden'
+      });
+    } else {
+      resultado.push({ titulo: titulosIA[i], precio_usd: 0, precio_cup: 0, matchType: 'sin_precio' });
+    }
+  }
+  
+  return resultado;
+};
+
+window.renderSmartPreview = function() {
+  const container = document.getElementById('smartPreviewList');
+  const resultados = window._smartResultados || [];
+  
+  if (resultados.length === 0) {
+    container.innerHTML = '<p style="color:#f87171">No hay resultados</p>';
+    return;
+  }
+  
+  let html = '';
+  let exitosos = 0;
+  let conError = 0;
+  
+  resultados.forEach((r, i) => {
+    const tieneError = !r.url;
+    const sinPrecio = !r.precio_usd || r.precio_usd <= 0;
+    
+    if (tieneError) conError++;
+    else exitosos++;
+    
+    html += '<div style="background:#0F172A;border:1px solid #1F2A44;border-radius:10px;padding:12px;margin-bottom:10px">';
+    html += '<div style="display:flex;gap:10px;align-items:start">';
+    
+    if (r.url) {
+      html += '<img src="' + r.url + '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0">';
+    } else {
+      html += '<div style="width:60px;height:60px;background:#1F2A44;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#f87171;font-size:20px;flex-shrink:0">❌</div>';
+    }
+    
+    html += '<div style="flex:1;min-width:0">';
+    
+    html += '<input type="text" value="' + (r.titulo || '').replace(/"/g, '&quot;') + '" onchange="window._smartResultados[' + i + '].titulo = this.value" style="width:100%;padding:6px 8px;background:#0A0E1A;border:1px solid #1F2A44;border-radius:6px;color:#F1F5F9;font-size:13px;margin-bottom:6px" placeholder="Título del producto">';
+    
+    // 2 columnas: USD + CUP
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+    html += '<div style="display:flex;gap:4px;align-items:center"><span style="color:#22C55E;font-size:11px;font-weight:700">USD</span><input type="number" value="' + (r.precio_usd || '') + '" onchange="window._smartResultados[' + i + '].precio_usd = parseFloat(this.value) || 0" style="flex:1;padding:6px;background:#0A0E1A;border:1px solid ' + (sinPrecio ? '#f87171' : '#1F2A44') + ';border-radius:6px;color:#F1F5F9;font-size:12px" placeholder="0.00" step="0.01" min="0"></div>';
+    html += '<div style="display:flex;gap:4px;align-items:center"><span style="color:#fbbf24;font-size:11px;font-weight:700">CUP</span><input type="number" value="' + (r.precio_cup || '') + '" onchange="window._smartResultados[' + i + '].precio_cup = parseFloat(this.value) || 0" style="flex:1;padding:6px;background:#0A0E1A;border:1px solid #1F2A44;border-radius:6px;color:#F1F5F9;font-size:12px" placeholder="0" step="1" min="0"></div>';
+    html += '</div>';
+    
+    if (tieneError) {
+      html += '<span style="display:inline-block;margin-top:6px;padding:2px 8px;background:rgba(248,113,113,.2);color:#f87171;border-radius:999px;font-size:10px;font-weight:700">❌ ' + (r.error || 'Error') + '</span>';
+    } else if (sinPrecio) {
+      html += '<span style="display:inline-block;margin-top:6px;padding:2px 8px;background:rgba(251,191,36,.2);color:#fbbf24;border-radius:999px;font-size:10px;font-weight:700">⚠️ Falta precio USD</span>';
+    } else {
+      html += '<span style="display:inline-block;margin-top:6px;padding:2px 8px;background:rgba(34,197,94,.2);color:#22C55E;border-radius:999px;font-size:10px;font-weight:700">✅ ' + (r.matchType === 'nombre' ? 'Match nombre' : 'Match orden') + '</span>';
+    }
+    
+    html += '</div></div></div>';
+  });
+  
+  const resumen = '<div style="padding:10px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);border-radius:8px;margin-bottom:12px;color:#A78BFA;font-size:12px;font-weight:600">' +
+    '✅ ' + exitosos + ' listos · ❌ ' + conError + ' con error · ' + (resultados.length - exitosos) + ' requieren revisión' +
+    '</div>';
+  
+  container.innerHTML = resumen + html;
+};
+
 window.guardarCargaInteligente = async function() {
   const resultados = window._smartResultados || [];
   const validos = resultados.filter(r => r.url && r.precio_usd > 0 && r.titulo);
