@@ -6460,7 +6460,6 @@ async function cargarCampanaRef() {
       const lista = document.getElementById('listaRefItems');
       if (d.campana.usuarios && d.campana.usuarios.length > 0) {
         document.getElementById('referidosList').style.display = 'block';
-      document.getElementById('refConfigBox').style.display = activa ? 'flex' : 'none';
         lista.innerHTML = d.campana.usuarios.map(u => `
           <div style="background:rgba(0,0,0,0.3); padding:8px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
             <div>
