@@ -428,6 +428,7 @@ cargarTienda();
       <p style="color:#22C55E; font-weight:bold;">¡Enlace generado con éxito!</p>
       <input type="text" id="refLink" readonly style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #1F2A44; background:#0A0E1A; color:#fff; text-align:center; box-sizing:border-box;">
       <button onclick="copiarEnlaceRef()" style="width:100%; padding:14px; background:#3b82f6; color:#fff; border:none; border-radius:8px; font-weight:800; font-size:16px; cursor:pointer; margin-bottom:10px;">📋 Copiar Enlace</button>
+      <button id="refShareBtn" onclick="compartirEnlaceRef()" style="display:block; width:100%; padding:14px; margin-bottom:10px; background:#3B82F6; color:#fff; border:none; border-radius:8px; font-weight:800; font-size:16px; cursor:pointer;">📤 Compartir en cualquier app</button>
       <a id="refWaBtn" href="#" target="_blank" style="display:block; width:100%; padding:14px; background:#25D366; color:#fff; border:none; border-radius:8px; font-weight:800; font-size:16px; text-decoration:none; box-sizing:border-box;">💬 Compartir por WhatsApp</a>
     </div>
   </div>
@@ -445,6 +446,7 @@ cargarTienda();
       .then(r => r.json())
       .then(data => {
         if (data.ok && data.activa) {
+          window._ptlTienda = data.nombre || '';
           const btn = document.getElementById('btnComparteGana');
           btn.style.display = 'flex';
           btn.onclick = () => { document.getElementById('modalComparteGana').style.display = 'flex'; };
@@ -474,6 +476,16 @@ cargarTienda();
     }, 5000); // 5 segundos anti-bot
   }
 
+  window.compartirEnlaceRef = async () => {
+    const msg = window._ptlMsg || '';
+    if (!msg) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'ProfitToLife', text: msg }); } catch (e) {}
+    } else if (navigator.clipboard) {
+      try { await navigator.clipboard.writeText(msg); alert('Mensaje copiado. Pégalo donde quieras compartirlo.'); } catch (e) {}
+    }
+  };
+
   window.cerrarModalRef = () => { document.getElementById('modalComparteGana').style.display = 'none'; };
 
   window.generarEnlaceRef = async () => {
@@ -492,7 +504,11 @@ cargarTienda();
         try { const _l = JSON.parse(localStorage.getItem('ptl_mis_refs') || '[]'); _l.push(data.ref_id); localStorage.setItem('ptl_mis_refs', JSON.stringify(_l)); } catch(e) {}
         const enlace = window.location.origin + window.location.pathname + '?slug=' + slug + '&ref=' + data.ref_id;
         document.getElementById('refLink').value = enlace;
-        document.getElementById('refWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent('¡Mira esta tienda! ' + enlace);
+        const _tn = window._ptlTienda || 'esta tienda';
+        const _msg = '🛍️ ¡Mira lo que encontré! 🇨🇺\n\n✨ ' + _tn + ' tiene productos cubanos con precios increíbles.\n\n👉 Entra y échale un vistazo:\n' + enlace + '\n\n💚 Compra cubano, compra cerca.';
+        window._ptlMsg = _msg;
+        document.getElementById('refWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent(_msg);
+        if (!navigator.share) { const _sb = document.getElementById('refShareBtn'); if (_sb) _sb.style.display = 'none'; }
         document.getElementById('refForm').style.display = 'none';
         document.getElementById('refResult').style.display = 'block';
       } else {

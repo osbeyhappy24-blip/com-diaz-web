@@ -6820,6 +6820,24 @@ O también sirve:
 </div>
 
 <script>
+function escRef(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+async function eliminarReferido(id) {
+  if (!/^REF-[0-9A-Za-z-]+$/.test(String(id || ''))) return;
+  if (!confirm('¿Eliminar este registro de referido? No se puede deshacer.')) return;
+  try {
+    const t = localStorage.getItem('comdiaz_seller_token');
+    const r = await fetch(API + '/api/seller/referidos/eliminar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+      body: JSON.stringify({ id: id })
+    });
+    const d = await r.json();
+    if (!d.ok) return alert('No se pudo eliminar: ' + (d.error || ''));
+    cargarCampanaRef();
+  } catch (e) { alert('Error de red'); }
+}
 async function cargarCampanaRef() {
   try {
     const _t = localStorage.getItem('comdiaz_seller_token'); const r = await fetch(API + '/api/seller/referidos/list', { headers: { 'Authorization': 'Bearer ' + _t } });
@@ -6841,12 +6859,13 @@ async function cargarCampanaRef() {
         lista.innerHTML = d.campana.usuarios.map(u => `
           <div style="background:rgba(0,0,0,0.3); padding:8px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <div style="color:#fff; font-weight:bold;">${u.nombre}</div>
-              <div style="color:#94A3B8; font-size:11px;">${u.telefono}</div>
+              <div style="color:#fff; font-weight:bold;">${escRef(u.nombre)}</div>
+              <div style="color:#94A3B8; font-size:11px;">${escRef(u.telefono)}</div>
             </div>
             <div style="text-align:right;">
-              <div style="color:#22C55E; font-weight:bold; font-size:14px;">${u.visitas} visitas</div>
+              <div style="color:#22C55E; font-weight:bold; font-size:14px;">${Number(u.visitas) || 0} visitas</div>
               <a href="https://wa.me/53${u.telefono.replace(/[^0-9]/g,'')}?text=Hola%20${encodeURIComponent(u.nombre)},%20gracias%20por%20compartir%20mi%20tienda.%20Tienes%20${u.visitas}%20visitas%20válidas." target="_blank" style="font-size:11px; color:#25D366; text-decoration:none;">Pagar por WhatsApp</a>
+              <a href="#" data-id="${escRef(u.id)}" onclick="eliminarReferido(this.dataset.id); return false;" style="display:block; margin-top:4px; font-size:11px; color:#EF4444; text-decoration:none;">🗑 Eliminar</a>
             </div>
           </div>
         `).join('');
