@@ -15,185 +15,57 @@
   <meta name="theme-color" content="#0B132B">
   <link rel="stylesheet" href="brand-ptl.css">
 
-<style id="fix-plan-btn-css">
-  /* Forzar que las tarjetas crezcan para que quepan todos los botones */
-  .seller-card { height: auto !important; min-height: max-content !important; overflow: visible !important; padding-bottom: 15px !important; margin-bottom: 15px !important; }
-  /* Hacer que los botones salten de línea si no caben */
-  .seller-actions, .seller-card-btns, .seller-footer { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; height: auto !important; }
-  /* Distribuir los botones equitativamente */
-  .seller-actions button, .seller-card-btns button, .seller-footer button { flex: 1 1 30% !important; margin: 0 !important; padding: 10px 5px !important; font-size: 13px !important; }
-  /* Color específico para el botón de Plan */
-  .btn-plan { background: #8b5cf6 !important; color: white !important; border: none !important; border-radius: 6px !important; cursor: pointer !important; font-weight: bold !important; }
-</style>
 
 
-<style id="fix-sticky-header">
-  /* Mantener los filtros y botones de tabs fijos en la parte superior al hacer scroll */
-  .tabs-container, .filters-container, .sellers-tabs, #sellersTabs { 
-    position: sticky !important; 
-    top: 0 !important; 
-    z-index: 1000 !important; 
-    background: #0A0E1A !important; /* Color de fondo para que no se vea transparente */
-    padding-bottom: 10px !important;
-  }
-  /* Asegurar que la lista de vendedores tenga su propio scroll si es necesario */
-  #sellersList { 
-    padding-bottom: 50px !important; 
-  }
-  /* Arreglar el botón morado para que se vea bien */
-  .btn-plan { 
-    background: #8b5cf6 !important; 
-    color: white !important; 
-    border: none !important; 
-    border-radius: 8px !important; 
-    font-weight: bold !important; 
-    width: 100% !important;
-    margin-top: 8px !important;
-    padding: 12px !important;
-    cursor: pointer !important;
-  }
-</style>
 
 
-<style id="fix-sticky-final">
-  /* Fijar la barra de pestañas exacta */
-  .admin-tab { position: relative; }
-  .admin-tabs, .tabs-container { 
-    position: sticky !important; 
-    top: 0 !important; 
-    z-index: 1000 !important; 
-    background: #0A0E1A !important; 
-    padding: 10px 0 !important;
-  }
-  /* Dar un poco de margen a la lista para que respire */
-  .sellers-list { padding-top: 15px !important; }
-</style>
 
 
-<style id="fix-overlap-css">
-  /* Padding enorme para que la tarjeta de pagos no tape a los vendedores */
-  .sellers-list, #sellersList, .sellers-grid { padding-bottom: 300px !important; display: flex; flex-direction: column; gap: 15px; }
-  /* Asegurar que las tarjetas crezcan y no se monten */
-  .seller-card { margin-bottom: 15px !important; height: auto !important; position: relative !important; z-index: 1 !important; }
-  /* Fijar los filtros arriba */
-  .admin-tabs { position: sticky !important; top: 0 !important; z-index: 1000 !important; background: #0A0E1A !important; padding: 10px 0 !important; border-bottom: 1px solid #1F2A44; }
-  /* Estilo del botón Plan */
-  .btn-plan { background: #8b5cf6 !important; color: white !important; border-radius: 6px; font-weight: bold; margin-left: 5px; width: 100%; padding: 10px; border: none; cursor: pointer; }
-</style>
 
 
-<style id="fix-layout-perfect">
-  /* 1. Evitar que las tarjetas de vendedores se monten unas sobre otras */
-  .sellers-list, #sellersList { 
-    margin-bottom: 250px !important; /* Espacio de sobra para el panel de pagos */
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="fix-seguro-vendedores">
+  /* Hacer que las tarjetas de vendedores fluyan hacia abajo sin cortarse */
+  .seller-card { 
+    height: auto !important; 
+    min-height: max-content !important; 
+    margin-bottom: 15px !important; 
     position: relative !important;
-    z-index: 1 !important;
   }
   
-  /* 2. Asegurar que la tarjeta de pagos se quede abajo del todo */
-  .pagos-pendientes-card, #pagosPendientes, .pagos-pendientes {
-    position: relative !important;
-    z-index: 10 !important;
-    margin-top: 50px !important; /* La empuja hacia abajo */
-    background: #0E1526 !important; /* Fondo sólido para que no sea transparente */
-    border-top: 2px solid #1F2A44 !important;
-    padding-top: 20px !important;
-  }
-
-  /* 3. Arreglar el espacio de la barra de navegación inferior */
-  body, .main-content {
-    padding-bottom: 80px !important;
-  }
-
-  /* 4. Fijar la barra de pestañas (Aprobados/Pendientes) */
-  .admin-tabs { 
-    position: sticky !important; 
-    top: 0 !important; 
-    z-index: 100 !important; 
-    background: #0A0E1A !important; 
-    padding: 10px 0 !important; 
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5) !important;
-  }
-</style>
-
-
-<style id="fix-overlap-nuclear">
-  /* 1. OBLIGAR a la tarjeta de pagos a ser un bloque normal (no flotante) */
-  #paymentsAdminCard {
-    position: relative !important;
-    display: block !important;
-    clear: both !important;
-    top: auto !important;
-    bottom: auto !important;
-    height: auto !important;
-    margin-top: 50px !important;
-    margin-bottom: 50px !important;
-    z-index: 1 !important;
-  }
-
-  /* 2. Asegurar que la lista de vendedores no tenga altura fija ni recortes */
-  #sellersList, .sellers-list, .sellers-grid {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding-bottom: 20px !important;
-    margin-bottom: 20px !important;
-  }
-
-  /* 3. Si el contenedor padre está causando el problema, lo liberamos */
-  .view-vendedores, .vendedores-container, main {
-    height: auto !important;
-    overflow: visible !important;
-    padding-bottom: 100px !important;
-  }
-</style>
-
-
-<style id="fix-flujo-libre">
-  /* 1. Forzar a que el cuerpo y los contenedores principales puedan scrollear */
-  html, body, main, .main-content { 
-    height: auto !important; 
-    max-height: none !important; 
-    overflow-y: auto !important; 
-    overflow-x: hidden !important;
-  }
-
-  /* 2. El contenedor de la lista de vendedores debe crecer infinitamente */
-  #sellersList, .sellers-list, .sellers-grid {
+  /* Asegurar que el contenedor de la lista de vendedores tenga su propio scroll si es necesario */
+  #sellersList, .sellers-list { 
     display: flex !important;
     flex-direction: column !important;
     height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    gap: 15px !important;
+    overflow-y: auto !important; 
+    max-height: 80vh !important; /* Evita que empuje la tarjeta de pagos fuera de la pantalla */
     padding-bottom: 20px !important;
   }
 
-  /* 3. Cada tarjeta de vendedor debe ser un bloque sólido que no se corte */
-  .seller-card {
-    display: block !important;
-    position: relative !important;
-    height: auto !important;
-    min-height: max-content !important;
-    overflow: visible !important;
-    margin-bottom: 15px !important;
-    z-index: 1 !important;
-  }
-
-  /* 4. La sección completa de vendedores no debe tener límites */
-  section[data-view="vendedores"], .view-vendedores {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    display: block !important;
-  }
-
-  /* 5. Separación definitiva de la tarjeta de pagos */
-  #paymentsAdminCard {
-    margin-top: 50px !important;
-    position: relative !important;
-    display: block !important;
-    z-index: 10 !important;
+  /* Estilo para el botón de Plan */
+  .btn-plan { 
+    background: #8b5cf6 !important; 
+    color: white !important; 
+    border-radius: 6px !important; 
+    font-weight: bold !important; 
+    padding: 10px !important;
+    border: none !important;
+    cursor: pointer !important;
+    width: 100% !important;
+    margin-top: 5px !important;
   }
 </style>
 
