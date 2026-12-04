@@ -81,6 +81,41 @@
   .btn-plan { background: #8b5cf6 !important; color: white !important; border-radius: 6px; font-weight: bold; margin-left: 5px; width: 100%; padding: 10px; border: none; cursor: pointer; }
 </style>
 
+
+<style id="fix-layout-perfect">
+  /* 1. Evitar que las tarjetas de vendedores se monten unas sobre otras */
+  .sellers-list, #sellersList { 
+    margin-bottom: 250px !important; /* Espacio de sobra para el panel de pagos */
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  
+  /* 2. Asegurar que la tarjeta de pagos se quede abajo del todo */
+  .pagos-pendientes-card, #pagosPendientes, .pagos-pendientes {
+    position: relative !important;
+    z-index: 10 !important;
+    margin-top: 50px !important; /* La empuja hacia abajo */
+    background: #0E1526 !important; /* Fondo sólido para que no sea transparente */
+    border-top: 2px solid #1F2A44 !important;
+    padding-top: 20px !important;
+  }
+
+  /* 3. Arreglar el espacio de la barra de navegación inferior */
+  body, .main-content {
+    padding-bottom: 80px !important;
+  }
+
+  /* 4. Fijar la barra de pestañas (Aprobados/Pendientes) */
+  .admin-tabs { 
+    position: sticky !important; 
+    top: 0 !important; 
+    z-index: 100 !important; 
+    background: #0A0E1A !important; 
+    padding: 10px 0 !important; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5) !important;
+  }
+</style>
+
 </head>
 <body>
 <header class="topbar">
