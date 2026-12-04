@@ -118,7 +118,8 @@
       acciones.push(`<button class="btn-view" data-action="ver" data-id="${s.id}">👁️ Ver</button>`);
       acciones.push(`<button class="btn-reset" data-action="reset-password" data-id="${s.id}" style="margin-left: 5px;">🔑</button>`);
       acciones.push(`<button class="btn-renew" data-action="renew-plan" data-id="${s.id}" style="margin-left: 5px;">🔄 Renovar</button>`);
-      acciones.push(`<button class="btn-plan" data-action="change-plan" data-id="${s.id}" style="margin-left: 5px; background: #8b5cf6; color: white;">💼 Plan</button>`);
+      acciones.push(`<button class="btn-plan" onclick="event.stopPropagation(); window.abrirCambioPlan('${s.id}')">💼 Plan</button>`);
+      
 
       return `
         <div class="seller-card ${estado}" data-id="${s.id}">
@@ -207,9 +208,7 @@
     else if (action === 'reset-password') {
       return resetPassword(seller);
     }
-    else if (action === 'change-plan') {
-      return window.cambiarPlan(seller);
-    }
+    
     else if (action === 'renew-plan') {
       return renovarPlan(seller);
     }

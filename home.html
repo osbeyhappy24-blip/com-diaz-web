@@ -26,6 +26,34 @@
   .btn-plan { background: #8b5cf6 !important; color: white !important; border: none !important; border-radius: 6px !important; cursor: pointer !important; font-weight: bold !important; }
 </style>
 
+
+<style id="fix-sticky-header">
+  /* Mantener los filtros y botones de tabs fijos en la parte superior al hacer scroll */
+  .tabs-container, .filters-container, .sellers-tabs, #sellersTabs { 
+    position: sticky !important; 
+    top: 0 !important; 
+    z-index: 1000 !important; 
+    background: #0A0E1A !important; /* Color de fondo para que no se vea transparente */
+    padding-bottom: 10px !important;
+  }
+  /* Asegurar que la lista de vendedores tenga su propio scroll si es necesario */
+  #sellersList { 
+    padding-bottom: 50px !important; 
+  }
+  /* Arreglar el botón morado para que se vea bien */
+  .btn-plan { 
+    background: #8b5cf6 !important; 
+    color: white !important; 
+    border: none !important; 
+    border-radius: 8px !important; 
+    font-weight: bold !important; 
+    width: 100% !important;
+    margin-top: 8px !important;
+    padding: 12px !important;
+    cursor: pointer !important;
+  }
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -720,7 +748,7 @@ window._deleteProduct = async function(id, titulo) {
 };
 
 </script>
-<script src="sellers-admin.js?v=7">
+<script src="sellers-admin.js?v=8">
 window._deleteProduct = async function(id, titulo) {
   if (!confirm('¿Eliminar el producto "' + titulo + '" permanentemente?')) return;
   try {
