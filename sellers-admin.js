@@ -120,6 +120,7 @@
       acciones.push(`<button class="btn-renew" data-action="renew-plan" data-id="${s.id}" style="margin-left: 5px;">🔄 Renovar</button>`);
       acciones.push(`<button class="btn-plan" data-action="change-plan" data-id="${s.id}">💼 Plan</button>`);
       
+      
 
       return `
         <div class="seller-card ${estado}" data-id="${s.id}">
@@ -205,16 +206,18 @@
         toast('Error: ' + e.message, 'err');
       }
     }
+    else if (action === 'renew-plan') {
+      return renovarPlan(seller);
+    }
+    else if (action === 'change-plan') {
+      return cambiarPlan(seller);
+    }
     else if (action === 'reset-password') {
       return resetPassword(seller);
     }
     
-    else if (action === 'change-plan') {
-      return cambiarPlan(seller);
-    }
-    else if (action === 'renew-plan') {
-      return renovarPlan(seller);
-    }
+    
+    
     else if (action === 'ver') {
       verDetalles(seller);
     }
@@ -272,6 +275,27 @@
     }
   }
 
+  
+  async function renovarPlan(seller) {
+    if (!confirm('¿Renovar plan de ' + (seller.nombre || seller.email) + ' por 30 días?')) return;
+    try {
+      const res = await api('/api/admin/sellers/' + seller.id + '/renew', { method: 'POST', body: JSON.stringify({ plan_id: seller.plan_id || 'pro' }) });
+      if (res.ok) { alert('✅ Plan renovado'); location.reload(); } else { alert('Error: ' + (res.error || 'Fallo')); }
+    } catch (e) { alert('Error de red'); }
+  }
+
+  async function cambiarPlan(seller) {
+    const planActual = seller.plan_id || 'basico';
+    const nuevoPlan = prompt('Nuevo plan para ' + (seller.nombre || seller.email) + ' (basico, pro, premium):', planActual);
+    if (!nuevoPlan) return;
+    const planLimpio = nuevoPlan.toLowerCase().trim();
+    if (!['basico', 'pro', 'premium'].includes(planLimpio)) return alert('Plan inválido. Usa: basico, pro, premium');
+    
+    try {
+      const res = await api('/api/admin/sellers/' + seller.id + '/change-plan', { method: 'POST', body: JSON.stringify({ plan_id: planLimpio }) });
+      if (res.ok) { alert('✅ Plan cambiado a ' + planLimpio); location.reload(); } else { alert('Error: ' + (res.error || 'Fallo')); }
+    } catch (e) { alert('Error de red'); }
+  }
   function verDetalles(s) {
     const info = [
       ['ID', s.id],

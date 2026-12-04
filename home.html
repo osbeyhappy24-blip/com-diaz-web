@@ -69,6 +69,18 @@
   .sellers-list { padding-top: 15px !important; }
 </style>
 
+
+<style id="fix-overlap-css">
+  /* Padding enorme para que la tarjeta de pagos no tape a los vendedores */
+  .sellers-list, #sellersList, .sellers-grid { padding-bottom: 300px !important; display: flex; flex-direction: column; gap: 15px; }
+  /* Asegurar que las tarjetas crezcan y no se monten */
+  .seller-card { margin-bottom: 15px !important; height: auto !important; position: relative !important; z-index: 1 !important; }
+  /* Fijar los filtros arriba */
+  .admin-tabs { position: sticky !important; top: 0 !important; z-index: 1000 !important; background: #0A0E1A !important; padding: 10px 0 !important; border-bottom: 1px solid #1F2A44; }
+  /* Estilo del botón Plan */
+  .btn-plan { background: #8b5cf6 !important; color: white !important; border-radius: 6px; font-weight: bold; margin-left: 5px; width: 100%; padding: 10px; border: none; cursor: pointer; }
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -763,7 +775,7 @@ window._deleteProduct = async function(id, titulo) {
 };
 
 </script>
-<script src="sellers-admin.js?v=9">
+<script src="sellers-admin.js?v=11">
 window._deleteProduct = async function(id, titulo) {
   if (!confirm('¿Eliminar el producto "' + titulo + '" permanentemente?')) return;
   try {
