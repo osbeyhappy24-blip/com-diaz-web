@@ -54,6 +54,21 @@
   }
 </style>
 
+
+<style id="fix-sticky-final">
+  /* Fijar la barra de pestañas exacta */
+  .admin-tab { position: relative; }
+  .admin-tabs, .tabs-container { 
+    position: sticky !important; 
+    top: 0 !important; 
+    z-index: 1000 !important; 
+    background: #0A0E1A !important; 
+    padding: 10px 0 !important;
+  }
+  /* Dar un poco de margen a la lista para que respire */
+  .sellers-list { padding-top: 15px !important; }
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -748,7 +763,7 @@ window._deleteProduct = async function(id, titulo) {
 };
 
 </script>
-<script src="sellers-admin.js?v=8">
+<script src="sellers-admin.js?v=9">
 window._deleteProduct = async function(id, titulo) {
   if (!confirm('¿Eliminar el producto "' + titulo + '" permanentemente?')) return;
   try {
