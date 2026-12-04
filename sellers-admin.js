@@ -208,7 +208,7 @@
       return resetPassword(seller);
     }
     else if (action === 'change-plan') {
-      return cambiarPlan(seller);
+      return window.cambiarPlan(seller);
     }
     else if (action === 'renew-plan') {
       return renovarPlan(seller);
