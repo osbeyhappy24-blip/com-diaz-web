@@ -148,6 +148,55 @@
   }
 </style>
 
+
+<style id="fix-flujo-libre">
+  /* 1. Forzar a que el cuerpo y los contenedores principales puedan scrollear */
+  html, body, main, .main-content { 
+    height: auto !important; 
+    max-height: none !important; 
+    overflow-y: auto !important; 
+    overflow-x: hidden !important;
+  }
+
+  /* 2. El contenedor de la lista de vendedores debe crecer infinitamente */
+  #sellersList, .sellers-list, .sellers-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    gap: 15px !important;
+    padding-bottom: 20px !important;
+  }
+
+  /* 3. Cada tarjeta de vendedor debe ser un bloque sólido que no se corte */
+  .seller-card {
+    display: block !important;
+    position: relative !important;
+    height: auto !important;
+    min-height: max-content !important;
+    overflow: visible !important;
+    margin-bottom: 15px !important;
+    z-index: 1 !important;
+  }
+
+  /* 4. La sección completa de vendedores no debe tener límites */
+  section[data-view="vendedores"], .view-vendedores {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  /* 5. Separación definitiva de la tarjeta de pagos */
+  #paymentsAdminCard {
+    margin-top: 50px !important;
+    position: relative !important;
+    display: block !important;
+    z-index: 10 !important;
+  }
+</style>
+
 </head>
 <body>
 <header class="topbar">
