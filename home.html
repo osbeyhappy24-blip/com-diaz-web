@@ -116,6 +116,38 @@
   }
 </style>
 
+
+<style id="fix-overlap-nuclear">
+  /* 1. OBLIGAR a la tarjeta de pagos a ser un bloque normal (no flotante) */
+  #paymentsAdminCard {
+    position: relative !important;
+    display: block !important;
+    clear: both !important;
+    top: auto !important;
+    bottom: auto !important;
+    height: auto !important;
+    margin-top: 50px !important;
+    margin-bottom: 50px !important;
+    z-index: 1 !important;
+  }
+
+  /* 2. Asegurar que la lista de vendedores no tenga altura fija ni recortes */
+  #sellersList, .sellers-list, .sellers-grid {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: 20px !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* 3. Si el contenedor padre está causando el problema, lo liberamos */
+  .view-vendedores, .vendedores-container, main {
+    height: auto !important;
+    overflow: visible !important;
+    padding-bottom: 100px !important;
+  }
+</style>
+
 </head>
 <body>
 <header class="topbar">
